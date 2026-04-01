@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Trò chơi 4: Chia quà cho bạn thỏ</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f7fafc;color:#1f2937}
+.wrap{max-width:980px;margin:0 auto;padding:24px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 24px rgba(0,0,0,.08);margin-bottom:20px}
+h1,h2,h3{margin-top:0}
+button{border:none;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer;background:#2563eb;color:#fff}
+button.secondary{background:#64748b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.tile{border:2px solid #cbd5e1;border-radius:14px;padding:16px;text-align:center;background:#f8fafc;cursor:pointer;min-height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.tile:hover{transform:translateY(-2px)}
+.big{font-size:28px;font-weight:700}
+.small{font-size:15px;color:#475569}
+.hidden{display:none}
+.success{color:#047857;font-weight:700}
+.error{color:#b91c1c;font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.badge{display:inline-block;padding:8px 12px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:700}
+.center{text-align:center}
+.box{padding:14px;border-radius:12px;background:#eef2ff}
+.option{padding:14px;border:2px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer}
+.option:hover{background:#eff6ff}
+.footer{font-size:13px;color:#64748b}
+img.fruit{width:38px;height:38px}
+.counter{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>Trò chơi 4: Chia quà cho bạn thỏ</h1>
+<p><span class="badge">Mẫu trò chơi toán cho trẻ 5–6 tuổi</span></p>
+<p>Trẻ tìm các cách tách số 8 thành hai phần thông qua câu chuyện chia cà rốt cho hai bạn thỏ.</p>
+<div id="app"></div>
+<p class="footer">Gợi ý dùng trong lớp: chiếu trò chơi trên màn hình, cho trẻ trả lời miệng hoặc thao tác bằng thẻ số, que tính, hạt đếm sau mỗi lượt.</p>
+</div>
+</div>
+<script>
+
+const total = 8;
+const pairs = [[1,7],[2,6],[3,5],[4,4],[5,3],[6,2],[7,1]];
+let step = 0;
+let stars = 0;
+function carrots(n){return Array.from({length:n},()=>'<span style="font-size:28px">🥕</span>').join(' ');}
+function render(){
+  if(step>=pairs.length){
+    document.getElementById('app').innerHTML = `<h2>Con đã tìm được nhiều cách chia số 8!</h2><p class="success">Sao thưởng: ${stars}</p><button onclick="restart()">Chơi lại</button>`;
+    return;
+  }
+  const [a,b] = pairs[step];
+  document.getElementById('app').innerHTML = `
+   <div class="row"><div class="badge">Lượt ${step+1}/${pairs.length}</div><div class="badge">Sao: ${stars}</div></div>
+   <h2>Chia 8 củ cà rốt cho 2 bạn thỏ</h2>
+   <p class="big">${carrots(total)}</p>
+   <p>Mỗi lượt, con hãy chọn cách chia đúng cho bạn thỏ A và bạn thỏ B.</p>
+   <div class="grid">
+      ${shuffle([
+        [a,b],[b,a],[1,1],[0,8]
+      ]).map(([x,y])=>`<div class="option" onclick="pick(${x},${y},${a},${b})">Thỏ A: ${x} &nbsp;|&nbsp; Thỏ B: ${y}</div>`).join('')}
+   </div>
+   <p id="msg"></p>`;
+}
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+function pick(x,y,a,b){
+  const ok = (x===a && y===b);
+  const msg = document.getElementById('msg');
+  if(ok){
+    stars++;
+    msg.className='success';
+    msg.textContent=`Đúng rồi! 8 gồm ${a} và ${b}.`;
+  } else {
+    msg.className='error';
+    msg.textContent='Chưa đúng, con thử lại nhé.';
+    return;
+  }
+  setTimeout(()=>{step++; render();}, 900);
+}
+function restart(){step=0;stars=0;render();}
+render();
+
+</script>
+</body>
+</html>
